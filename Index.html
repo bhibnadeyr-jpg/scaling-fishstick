@@ -1,0 +1,185 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pro Fitness Trainer</title><style>
+body {
+  margin:0;
+  font-family: 'Arial', sans-serif;
+  background:#080808;
+  color:#fff;
+}
+
+h1 {
+  text-align:center;
+  color:#c8f000;
+}
+
+.container {
+  padding:15px;
+  max-width:500px;
+  margin:auto;
+}
+
+.card {
+  background:#141414;
+  border-radius:15px;
+  padding:15px;
+  margin-bottom:15px;
+  border:1px solid #222;
+}
+
+button {
+  background:#c8f000;
+  border:none;
+  padding:10px 20px;
+  border-radius:30px;
+  font-weight:bold;
+  cursor:pointer;
+  margin:5px;
+}
+
+.timer {
+  font-size:50px;
+  text-align:center;
+  margin:15px 0;
+}
+
+.exercise {
+  padding:10px;
+  border-bottom:1px solid #222;
+}
+
+.active {
+  background:#c8f000;
+  color:#000;
+  border-radius:10px;
+}
+
+.progress {
+  height:6px;
+  background:#222;
+  border-radius:10px;
+  overflow:hidden;
+}
+
+.progress-bar {
+  height:6px;
+  background:#c8f000;
+  width:0%;
+}
+
+select {
+  width:100%;
+  padding:10px;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+</style></head><body><div class="container"><h1>💪 Pro Fitness Trainer</h1><div class="card">
+  <h3>Select Workout</h3>
+  <select id="workoutSelect" onchange="loadWorkout()">
+    <option value="hiit">🔥 Fat Burn (HIIT)</option>
+    <option value="muscle">💪 Muscle Build</option>
+    <option value="home">🏠 Home Workout</option>
+  </select>
+</div><div class="card">
+  <h3 id="exerciseName">Exercise</h3>
+  <div class="timer" id="timer">30</div><button onclick="start()">▶ Start</button>
+<button onclick="pause()">⏸ Pause</button>
+<button onclick="reset()">🔄 Reset</button>
+
+  <div class="progress">
+    <div class="progress-bar" id="bar"></div>
+  </div>
+</div><div class="card" id="list"></div></div><script>
+let workouts = {
+  hiit: [
+    {name:"Jump Squats", time:30},
+    {name:"Push Ups", time:30},
+    {name:"Mountain Climbers", time:30},
+    {name:"Burpees", time:30}
+  ],
+  muscle: [
+    {name:"Squats", time:40},
+    {name:"Push Ups", time:40},
+    {name:"Plank", time:40},
+    {name:"Lunges", time:40}
+  ],
+  home: [
+    {name:"High Knees", time:30},
+    {name:"Sit Ups", time:30},
+    {name:"Jumping Jacks", time:30},
+    {name:"Wall Sit", time:30}
+  ]
+};
+
+let currentWorkout = workouts.hiit;
+let index = 0;
+let time = currentWorkout[0].time;
+let interval;
+
+function loadWorkout() {
+  let val = document.getElementById("workoutSelect").value;
+  currentWorkout = workouts[val];
+  index = 0;
+  time = currentWorkout[0].time;
+  updateUI();
+}
+
+function updateUI() {
+  document.getElementById("exerciseName").innerText = currentWorkout[index].name;
+  document.getElementById("timer").innerText = time;
+
+  let listHTML = "";
+  currentWorkout.forEach((e,i)=>{
+    listHTML += `<div class="exercise ${i===index?'active':''}">${e.name}</div>`;
+  });
+  document.getElementById("list").innerHTML = listHTML;
+}
+
+function speak(text){
+  let msg = new SpeechSynthesisUtterance(text);
+  speechSynthesis.speak(msg);
+}
+
+function start(){
+  clearInterval(interval);
+  speak(currentWorkout[index].name);
+
+  interval = setInterval(()=>{
+    time--;
+    document.getElementById("timer").innerText = time;
+
+    let progress = ((currentWorkout[index].time - time)/currentWorkout[index].time)*100;
+    document.getElementById("bar").style.width = progress+"%";
+
+    if(time<=0){
+      index++;
+      if(index>=currentWorkout.length){
+        clearInterval(interval);
+        speak("Workout complete");
+        document.getElementById("exerciseName").innerText = "🏆 Finished!";
+        return;
+      }
+      time = currentWorkout[index].time;
+      speak(currentWorkout[index].name);
+      updateUI();
+    }
+
+  },1000);
+}
+
+function pause(){
+  clearInterval(interval);
+}
+
+function reset(){
+  clearInterval(interval);
+  index=0;
+  time=currentWorkout[0].time;
+  updateUI();
+}
+
+loadWorkout();
+</script></body>
+</html>
